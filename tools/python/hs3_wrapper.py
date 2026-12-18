@@ -34,9 +34,9 @@ def workspace_2411_02040( path, analysis, mbsr, s , ds ):
         conf['distributions'][0]['samples'][1]['data']['contents'][i-histosize] = s[i]
         conf['distributions'][0]['samples'][1]['data']['errors'][i-histosize] = ds[i]
 
-    for i in range(2,159):
-        del conf['distributions'][2]['samples'][3]['modifiers'][2]
-        del conf['distributions'][0]['samples'][1]['modifiers'][2]
+#    for i in range(2,159):
+#        del conf['distributions'][2]['samples'][3]['modifiers'][2]
+#        del conf['distributions'][0]['samples'][1]['modifiers'][2]
 
     serialized.close()
 
@@ -138,6 +138,7 @@ def calc_workspace( path, analysis, mbsr ):
             
     nllOpts = XRF.xRooFit.createNLLOptions()
     hs = ws[pdfName].reduced(channels).nll(dsName,nllOpts).hypoSpace(poiName,tsType)
+    hs.poi()[0].setRange(0.0,5000.0)
     #hs.scan(scanType,scanN,scanMin,scanMax,nSigmas)
     limits = hs.limits()
     obs_limit = limits['obs'][0]

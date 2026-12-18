@@ -39,7 +39,7 @@
   "long_info": [
     "triple Higgs search in the 6b final state with NN"
   ],
-  "lumi": "126.0",
+  "lumi": "3000.0",
   "muon_iso_absorrel": [
     "r"
   ],
