@@ -13,6 +13,34 @@ void Cms_2111_06296::initialize() {
   //  always ordered alphabetically in the cutflow output files.
 
   // You should initialize any declared variables here
+
+  // Control histograms. Filled with raw event weights (Sum_W); normalised copies (events at 137/fb)
+  // are written in finalize() next to the raw ones.
+  h_mll_SFOS = new TH1D("mll_SFOS", "SFOS dilepton invariant mass;M(ll) [GeV];Sum_W / bin", 60, 0., 60.);
+  h_mtautau  = new TH1D("mtautau", "m_{#tau#tau} (SFOS pair);m_{#tau#tau} [GeV];Sum_W / bin", 60, -200., 400.);
+  h_mll_SFOS->SetDirectory(0);  h_mll_SFOS->Sumw2();
+  h_mtautau->SetDirectory(0);   h_mtautau->Sumw2();
+  sumW_all = 0.;
+
+  diagOn = (getenv("CMS2111_DIAG") != nullptr);
+  for (int r = 0; r < DIAG_NREG; r++) for (int v = 0; v < DIAG_NV; v++) for (int k = 0; k < DIAG_NCUT; k++) dcf[r][v][k] = dcf2[r][v][k] = 0.;
+  if (diagOn) {
+    const double C[DIAG_NC] = {1.00, 1.05, 1.10, 1.15};
+    for (int ic = 0; ic < DIAG_NC; ic++) {
+      hd_metht[ic] = new TH1D(Form("diag_metrawoverht_c%03.0f", 100*C[ic]),
+          Form("raw MET/HT (c=%.2f), 2l presel. + ISR jet, HT>100, MET>200;MET_{raw}/H_{T};Sum_W", C[ic]), 80, 0., 4.);
+      hd_metht[ic]->SetDirectory(0); hd_metht[ic]->Sumw2();
+    }
+    const char* tag[2] = {"nominal", "c110_up14"};
+    for (int i = 0; i < 2; i++) {
+      hd_met_presel[i] = new TH1D(Form("diag_met_presel_%s", tag[i]), "MET after 2l-EW preselection (cut_08);MET [GeV];Sum_W", 60, 0., 600.);
+      hd_met_final[i]  = new TH1D(Form("diag_met_final_%s", tag[i]), "MET after all 2l Med/High/Ultra cuts except MET bin and trigger;MET [GeV];Sum_W", 60, 0., 600.);
+      hd_met_presel[i]->SetDirectory(0); hd_met_presel[i]->Sumw2();
+      hd_met_final[i]->SetDirectory(0);  hd_met_final[i]->Sumw2();
+    }
+    hd_dmet = new TH1D("diag_dmet_c110", "MET - MET_{raw}(c=1.10), 2l presel. + ISR jet;#Delta MET [GeV];Sum_W", 80, -20., 60.);
+    hd_dmet->SetDirectory(0); hd_dmet->Sumw2();
+  }
 }
 
 void Cms_2111_06296::analyze() {
@@ -25,13 +53,16 @@ void Cms_2111_06296::analyze() {
   else year = "2017";
   
   countCutflowEvent("00_all");
-  
+  sumW_all += weight;
+
   electronsLoose = filterPhaseSpace(electronsLoose, 3., -2.5, 2.5);
   electronsTight = filterPhaseSpace(electronsTight, 3., -2.5, 2.5);
   muonsCombined = filterPhaseSpace(muonsCombined, 3., -2.4, 2.4);
   electronsLoose = filterIsolation(electronsLoose);
   electronsTight = filterIsolation(electronsTight);
   muonsCombined = filterIsolation(muonsCombined);
+  std::vector<Jet*> jetsAllDiag;
+  if (diagOn) jetsAllDiag = jets;   // all reconstructed jets, for the raw-MET emulation
   jets = filterPhaseSpace(jets, 20., -2.4, 2.4);
   
   jets = overlapRemoval(jets, electronsLoose, 0.4);
@@ -39,6 +70,8 @@ void Cms_2111_06296::analyze() {
   electronsLoose = overlapRemoval(electronsLoose, jets, 0.4);
   electronsTight = overlapRemoval(electronsTight, jets, 0.4);
   muonsCombined = overlapRemoval(muonsCombined, jets, 0.4);
+
+  if (diagOn) diagnostics(jetsAllDiag);
 
   if (electronsLoose.size() + muonsCombined.size() > 3) return;
   countCutflowEvent("00_leptons<4");
@@ -68,6 +101,13 @@ void Cms_2111_06296::analyze() {
     //cout << "mu " ;
   }
   std::sort(leptonsLoose.begin(), leptonsLoose.end(), FinalStateObject::sortByPT);
+
+  // control histograms: exactly two leptons forming a same-flavour opposite-sign pair
+  if (leptonsLoose.size() == 2 and leptonsLoose[0]->Type == leptonsLoose[1]->Type
+      and leptonsLoose[0]->Charge * leptonsLoose[1]->Charge < 0) {
+    h_mll_SFOS->Fill((leptonsLoose[0]->P4() + leptonsLoose[1]->P4()).M(), weight);
+    h_mtautau->Fill(mtautau(leptonsLoose), weight);
+  }
 
   std::vector<FinalStateObject*> leptonsTight;
   for ( int i = 0; i <  electronsTight.size(); i++ ) { //we later check that Tight survives
@@ -152,6 +192,154 @@ void Cms_2111_06296::analyze() {
 
 void Cms_2111_06296::finalize() {
   // Whatever should be done after the run goes here
+
+  // Write control histograms to <output>/analysis/<prefix>_cms_2111_06296_histos.root
+  //  - mll_SFOS, mtautau: raw Sum_W per bin (add these when combining runs, then scale by
+  //    xsect*lumi/sum(SumOfWeights))
+  //  - *_norm: expected events at the analysis luminosity, for this run alone
+  // bookFile() is the only way to get the output path from a derived class; close its text stream
+  // and write the ROOT file under that name instead.
+  int ifile = bookFile("cms_2111_06296_histos.root", true);
+  fStreams[ifile]->close();
+  TFile hfile(fNames[ifile].c_str(), "RECREATE");
+  h_mll_SFOS->Write();
+  h_mtautau->Write();
+  double scale = 0.;
+  if (sumW_all > 0.) {
+    scale = normalize(1.);   // xsect*lumi/sumOfWeights
+    TH1D* hn1 = (TH1D*) h_mll_SFOS->Clone("mll_SFOS_norm");
+    TH1D* hn2 = (TH1D*) h_mtautau->Clone("mtautau_norm");
+    hn1->Scale(scale); hn1->GetYaxis()->SetTitle("events / bin");
+    hn2->Scale(scale); hn2->GetYaxis()->SetTitle("events / bin");
+    hn1->Write(); hn2->Write();
+    delete hn1; delete hn2;
+  }
+  TH1D hsw("SumOfWeights", "bin 1: sum of all event weights, bin 2: xsect*lumi/SumOfWeights (=_norm scale)", 2, 0., 2.);
+  hsw.SetBinContent(1, sumW_all);
+  hsw.SetBinContent(2, scale);
+  hsw.Write();
+  hfile.Close();
+  delete h_mll_SFOS; delete h_mtautau;
+
+  if (diagOn) {
+    // cutflow text file: per region, variant and CMS cut, events at 137/fb and raw Sum_W
+    const double C[DIAG_NC] = {1.00, 1.05, 1.10, 1.15}, UP[DIAG_NU] = {1.4, 1.6};
+    const char* reg[DIAG_NREG] = {"2los_sr_low", "2los_sr_med", "2los_sr_high", "2los_sr_ultra"};
+    const char* cutsLow[DIAG_NCUT] = {"00_all", "01_none", "02_dilep", "03_sublepPt", "04_mll", "05_upsilonVeto", "06_dilepPt",
+        "07_ISRjet", "08_METoverHT", "09_minHT", "10_metlow", "11_metlow_trig", "12_OS", "13_ledlepPt", "14_twoTight",
+        "15_bveto", "16_mtautau", "17_mT", "18_SF", "19_mm", "20_pt5sublep"};
+    const char* cutsHigh[DIAG_NCUT] = {"00_all", "01_none", "02_dilep", "03_sublepPt", "04_upsilonVeto", "05_dilepPt", "06_ISRjet",
+        "07_METoverHT", "08_minHT", "09_met", "10_met_trig", "11_OS", "12_twoTight", "13_bveto", "14_mtautau", "15_mT",
+        "16_SF", "17_mll_low", "18_JPsiVeto", "19_ledlepPt3p5", "20_mindR"};
+    int itxt = bookFile("cms_2111_06296_diag_cutflow.txt", true);
+    std::ofstream& os = *fStreams[itxt];
+    os << "# MET diagnostics, CMS cut order. Columns: region variant c upper cut events(137/fb) err sumW\n";
+    os << "# normalisation xsect*lumi/SumOfWeights = " << scale << "  SumOfWeights = " << sumW_all << "\n";
+    for (int r = 0; r < DIAG_NREG; r++)
+      for (int v = 0; v < DIAG_NV; v++)
+        for (int k = 0; k < DIAG_NCUT; k++) {
+          if (k == 1) continue;
+          os << reg[r] << " v" << v << " " << C[v/2] << " " << UP[v%2] << " cut_" << (r == 0 ? cutsLow[k] : cutsHigh[k])
+             << " " << dcf[r][v][k]*scale << " " << sqrt(dcf2[r][v][k])*scale << " " << dcf[r][v][k] << "\n";
+        }
+    os.close();
+    int iroot = bookFile("cms_2111_06296_diag.root", true);
+    fStreams[iroot]->close();
+    TFile dfile(fNames[iroot].c_str(), "RECREATE");
+    for (int ic = 0; ic < DIAG_NC; ic++) { hd_metht[ic]->Write(); delete hd_metht[ic]; }
+    for (int i = 0; i < 2; i++) { hd_met_presel[i]->Write(); hd_met_final[i]->Write(); delete hd_met_presel[i]; delete hd_met_final[i]; }
+    hd_dmet->Write(); delete hd_dmet;
+    hsw.Write("SumOfWeights");
+    dfile.Close();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// MET diagnostics: 2l-EW selection in the CMS cut order with emulated raw MET (see header).
+void Cms_2111_06296::diagnostics(const std::vector<Jet*>& jetsAll) {
+  const double C[DIAG_NC] = {1.00, 1.05, 1.10, 1.15}, UP[DIAG_NU] = {1.4, 1.6};
+  for (int r = 0; r < DIAG_NREG; r++) for (int v = 0; v < DIAG_NV; v++) diagFill(r, v, 0);
+
+  // leptons without the upper pT cut; tight flag with the same per-lepton emulation as the nominal code
+  std::vector<std::pair<FinalStateObject*, bool> > lep;
+  for (size_t i = 0; i < electronsLoose.size(); i++) {
+    bool tight = false;
+    for (size_t j = 0; j < electronsTight.size(); j++)
+      if (electronsTight[j] == electronsLoose[i] or electronsTight[j]->P4().DeltaR(electronsLoose[i]->P4()) < 0.01) tight = true;
+    if (tight and electronsLoose[i]->PT < 10. and rand()/double(RAND_MAX) > 0.6) tight = false;
+    lep.push_back(std::make_pair(newFinalStateObject(electronsLoose[i]), tight));
+  }
+  for (size_t i = 0; i < muonsCombined.size(); i++) {
+    double eff = rand()/double(RAND_MAX), pt = muonsCombined[i]->PT;
+    bool tight = !((pt < 10. and eff > 0.70) or (pt >= 10. and pt < 20. and eff > 0.75) or (pt >= 20. and eff > 0.80));
+    lep.push_back(std::make_pair(newFinalStateObject(muonsCombined[i]), tight));
+  }
+  if (lep.size() != 2) return;
+  if (lep[1].first->PT > lep[0].first->PT) std::swap(lep[0], lep[1]);
+  FinalStateObject *l1 = lep[0].first, *l2 = lep[1].first;
+  bool twoTight = lep[0].second and lep[1].second;
+  std::vector<FinalStateObject*> ll; ll.push_back(l1); ll.push_back(l2);
+
+  std::vector<Jet*> jetsSig = filterPhaseSpace(jets, 25., -2.4, 2.4);
+  double ht = 0.; for (size_t i = 0; i < jetsSig.size(); i++) ht += jetsSig[i]->PT;
+  bool bveto = true; for (size_t i = 0; i < jetsSig.size(); i++) if (checkBTag(jetsSig[i])) bveto = false;
+
+  double met = missingET->PT;
+  double metRaw[DIAG_NC];
+  for (int ic = 0; ic < DIAG_NC; ic++) {
+    TVector2 m(missingET->P4().Px(), missingET->P4().Py());
+    for (size_t i = 0; i < jetsAll.size(); i++)
+      if (jetsAll[i]->PT > 15.) m += (1. - 1./C[ic]) * TVector2(jetsAll[i]->P4().Px(), jetsAll[i]->P4().Py());
+    metRaw[ic] = m.Mod();
+  }
+
+  bool sublep = !((l2->Type == "muon" and l2->PT < 3.5) or (l2->Type == "electron" and l2->PT < 5.));
+  double mll = (l1->P4() + l2->P4()).M(), pll = (l1->P4() + l2->P4()).Pt();
+  bool ups = !(mll > 9. and mll < 10.5);
+  bool dilepPt = !(l1->Type == "muon" and l2->Type == "muon" and pll < 3.);
+  bool isr = jetsSig.size() >= 1;
+  bool OS = l1->Charge * l2->Charge < 0;
+  bool SF = l1->Type == l2->Type, mumu = l1->Type == "muon" and l2->Type == "muon";
+  double mtata = mtautau(ll);
+  bool mtt = !(mtata > 0. and mtata < 160.);
+  bool mT70 = mT(l1->P4(), missingET->P4()) < 70. and mT(l2->P4(), missingET->P4()) < 70.;
+  bool jpsi = !(mll > 3. and mll < 3.2);
+  bool lead = !((l1->Type == "electron" and l1->PT < 5.) or (l1->Type == "muon" and l1->PT < 3.5) or l1->PT > 30.);
+  bool mindR = l1->P4().DeltaR(l2->P4()) >= 0.3;
+  bool trigMed = rand()/double(RAND_MAX) <= 0.95;
+
+  if (sublep and ups and dilepPt and isr and ht >= 100.) {
+    if (met > 200.) for (int ic = 0; ic < DIAG_NC; ic++) hd_metht[ic]->Fill(metRaw[ic]/ht, weight);
+    hd_dmet->Fill(met - metRaw[2], weight);
+  }
+
+  for (int v = 0; v < DIAG_NV; v++) {
+    int ic = v/2; double up = UP[v%2], rat = metRaw[ic]/ht;
+    bool metht = rat > 2./3. and rat < up;
+    int hv = (v == 1) ? 0 : (v == 4 ? 1 : -1);   // histogram variants: (1.00,1.6) nominal, (1.10,1.4)
+    // ---- Med / High / Ultra ----
+    for (int r = 1; r <= 3; r++) {
+      int k = 2; diagFill(r, v, k);
+      bool steps[] = {sublep, ups, dilepPt, isr, metht, ht >= 100.};
+      bool ok = true;
+      for (int s = 0; s < 6 and ok; s++) { if (!steps[s]) ok = false; else diagFill(r, v, ++k); }
+      if (!ok) continue;
+      if (r == 1 and hv >= 0) hd_met_presel[hv]->Fill(met, weight);
+      bool fin = OS and twoTight and bveto and mtt and mT70 and SF and mll > 1. and mll < 50. and jpsi and lead and mindR;
+      if (r == 1 and hv >= 0 and fin) hd_met_final[hv]->Fill(met, weight);
+      bool bin = (r == 1) ? (met > 200. and met < 240.) : (r == 2 ? (met > 240. and met < 290.) : met > 290.);
+      bool steps2[] = {bin, r == 1 ? trigMed : true, OS, twoTight, bveto, mtt, mT70, SF, mll > 1. and mll < 50., jpsi, lead, mindR};
+      for (int s = 0; s < 12; s++) { if (!steps2[s]) break; diagFill(r, v, ++k); }
+    }
+    // ---- Low ----
+    {
+      int k = 2; diagFill(0, v, k);
+      bool steps[] = {sublep, mll > 4. and mll < 50., ups, dilepPt, isr, metht, ht >= 100.,
+                      met > 125. and met < 200. and metRaw[ic] > 125., mumu, OS,
+                      l1->PT > 5. and l1->PT < 30., twoTight, bveto, mtt, mT70, SF, mumu, l2->PT >= 5.};
+      for (int s = 0; s < 18; s++) { if (!steps[s]) break; diagFill(0, v, ++k); }
+    }
+  }
 }       
 
 bool Cms_2111_06296::SR_3l_low(std::vector<FinalStateObject*> leptonsTight, std::vector<Jet*> jetsSignal, std::string year) {
@@ -178,7 +366,7 @@ bool Cms_2111_06296::SR_3l_low(std::vector<FinalStateObject*> leptonsTight, std:
   for(int i=0; i<jetsSignal.size(); i++) ht += jetsSignal[i]->PT;
   for(int i=0; i<jetsSignal.size(); i++) if ( checkBTag(jetsSignal[i]) ) return false;
 
-  if (rand()/double(RAND_MAX) > 0.7) return false; //educated guess for dimu trigger efficiency
+  //if (rand()/double(RAND_MAX) > 0.7) return false; //educated guess for dimu trigger efficiency
 
   double met = missingET->PT;
   double mll = mllOSSFmin;
@@ -297,7 +485,7 @@ bool Cms_2111_06296::SR_2l_low(std::vector<FinalStateObject*> leptons, std::vect
     
     if ( met > 200. or met < 125. ) return false;
     countCutflowEvent("2llow_10_MET");
-    if (rand()/double(RAND_MAX+1) > 0.7) return false; //educated guess for dimu trigger efficiency
+    //if (rand()/double(RAND_MAX + 1.) > 0.7) return false; //educated guess for dimu trigger efficiency
     //double ptrig = 0.4 + 0.5/75.*(met-125.); // some approx of fig.5 in 1903.06078; trigger efficiency for met
     //eventually it seems only muon trigger is used
     //if (rand()/double(RAND_MAX) > ptrig) return false;
@@ -791,7 +979,7 @@ bool Cms_2111_06296::SR_2l_tt_low(std::vector<FinalStateObject*> leptons, std::v
     for(int i=0; i<jetsSignal.size(); i++) if ( checkBTag(jetsSignal[i]) ) return false;
     double mtata = mtautau(leptons);
     if (mtata > 0. and mtata <  160.) return false;
-    if (rand()/double(RAND_MAX+1) > 0.7) return false;
+    //if (rand()/double(RAND_MAX + 1.) > 0.7) return false;
 
     countCutflowEvent("2l_tt_low_SR");
     double ptl = leptonsTight[0]->PT;
@@ -906,7 +1094,7 @@ bool Cms_2111_06296::CR_2l_tt_low(std::vector<FinalStateObject*> leptons, std::v
     if ( !btag ) return false;
     double mtata = mtautau(leptons);
     if (mtata > 0. and mtata <  160.) return false;
-    if (rand()/double(RAND_MAX+1) > 0.7) return false;
+    //if (rand()/double(RAND_MAX + 1.) > 0.7) return false;
 
     countCutflowEvent("2l_tt_low_CR");
     if (mll > 4. and mll <  10.) {
@@ -998,7 +1186,7 @@ bool Cms_2111_06296::SRCR_WZ_low(std::vector<FinalStateObject*> leptonsTight, st
   for(int i=0; i<jetsSignal.size(); i++) ht += jetsSignal[i]->PT;
   for(int i=0; i<jetsSignal.size(); i++) if ( checkBTag(jetsSignal[i]) ) return false;
 
-  if (rand()/double(RAND_MAX + 1) > 0.7) return false; //educated guess for dimu trigger efficiency
+  //if (rand()/double(RAND_MAX + 1.) > 0.7) return false; //educated guess for dimu trigger efficiency
 
   double met = missingET->PT;
   double mll = mllOSSFmin;
