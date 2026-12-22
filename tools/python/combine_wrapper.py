@@ -11,10 +11,16 @@ YEARS = ("2016", "2017", "2018", "2022")
 CHANNELS = {"EE": "Electron", "MM": "Muon"}
 FILE_PATH_TEMPLATE = "histograms/{mass_point}/histograms.root"
 CONTROL_FILE = "results/combined_files/cms_2605_13614_combined_control.txt"
-SUB_PATH_TEMPLATE = "{year}/SR/{channel}/idm"
+SIGNAL_PROCESS = "idm"
+# Histograms in the signal-region directories that are not background
+NON_BACKGROUND = (SIGNAL_PROCESS, "data_obs")
+SR_PATH_TEMPLATE = "{year}/SR/{channel}"
+SUB_PATH_TEMPLATE = SR_PATH_TEMPLATE + "/" + SIGNAL_PROCESS
 CONTROL_HEADER = ("Control", "region", "Events", "Error")
 # Years whose histograms are summed in the comparison plots
 PLOT_YEAR_GROUPS = (("2016", "2017", "2018"), ("2022",))
+# Yield per bin used for signal histograms that would otherwise be empty
+EMPTY_SIGNAL_FLOOR = 1e-6
 CONTROL_REGION_SUFFIX_RE = re.compile(
     r"^(?P<year>\d{4})_(?P<channel>EE|MM)_bin_(?P<bin>\d+)$"
 )
@@ -95,6 +101,61 @@ def read_control_regions(path, mass_point):
     if not region_values:
         raise ValueError(f"{path}: no control regions found for {mass_point}")
     return region_values
+
+
+def read_background(histogram_file):
+    """Return the summed background yields of the signal-region histograms.
+
+    All processes in {year}/SR/{channel} except the signal and the observed
+    data are added up. The
+    result is keyed by (year, channel) as in read_control_regions, with one
+    value per bin.
+    """
+    import ROOT
+
+    root_file = ROOT.TFile.Open(str(histogram_file))
+    if not root_file or root_file.IsZombie():
+        raise OSError(f"Could not open histogram file {histogram_file}")
+    try:
+        background = {}
+        for year in YEARS:
+            for control_channel, channel in CHANNELS.items():
+                directory_path = SR_PATH_TEMPLATE.format(year=year, channel=channel)
+                directory = root_file.GetDirectory(directory_path)
+                if not directory:
+                    raise ValueError(
+                        f"Histogram directory not found: {directory_path}"
+                    )
+                total = None
+                for key in directory.GetListOfKeys():
+                    if key.GetName() in NON_BACKGROUND:
+                        continue
+                    nominal = root_file.Get(f"{directory_path}/{key.GetName()}/nominal")
+                    if not nominal or not nominal.InheritsFrom("TH1"):
+                        continue
+                    if total is None:
+                        total = [0.0] * nominal.GetNbinsX()
+                    for index in range(len(total)):
+                        total[index] += nominal.GetBinContent(index + 1)
+                if total is None:
+                    raise ValueError(f"No background histograms in {directory_path}")
+                background[(year, control_channel)] = total
+        return background
+    finally:
+        root_file.Close()
+
+
+def proxy_significance(control_values, background):
+    """Return Z = sqrt(sum S^2/B) over the signal-region bins.
+
+    Used only to rank mass-point templates by their expected sensitivity.
+    """
+    z2 = 0.0
+    for (year, channel, bin_index), (events, _) in control_values.items():
+        b = background[(year, channel)][bin_index]
+        if b > 0:
+            z2 += events * events / b
+    return math.sqrt(z2)
 
 
 def update_histograms(
@@ -203,6 +264,16 @@ def update_histograms(
                     events, error = control_values[(year, channel, root_bin - 1)]
                 nominal.SetBinContent(root_bin, events)
                 nominal.SetBinError(root_bin, error)
+            if nominal.Integral() <= 0:
+                # Combine rejects signal templates with zero normalisation
+                # ("Null norm"); a negligible yield keeps the channel usable.
+                for root_bin in range(1, n_bins + 1):
+                    nominal.SetBinContent(root_bin, EMPTY_SIGNAL_FLOOR)
+                    nominal.SetBinError(root_bin, EMPTY_SIGNAL_FLOOR)
+                print(
+                    f"Warning: no signal in {directory_path}, using "
+                    f"{EMPTY_SIGNAL_FLOOR:g} events per bin"
+                )
             if nominal.Write("nominal", ROOT.TObject.kOverwrite) <= 0:
                 raise OSError(f"Failed to write nominal histogram in {directory_path}")
 

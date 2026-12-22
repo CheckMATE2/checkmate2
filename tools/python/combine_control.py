@@ -11,6 +11,7 @@ MC_EVENTS_RE = re.compile(
 	r"^\s*@?MCEvents\s*:\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)"
 )
 CONTROL_HEADER = ("CR", "Sum_W", "Sum_W2", "Acc", "N_Norm")
+EVENT_FILE_RE = re.compile(r"_event\d+(?=_)")
 
 
 def read_mc_events(path):
@@ -71,8 +72,23 @@ def read_control_regions(path):
 	return values
 
 
+def process_key(path):
+	"""Name shared by all event files of one CheckMATE process.
+
+	CheckMATE names the results of additional event files of a process
+	<process>_event<N>_<analysis>_control.dat; each of them is normalised to
+	the full cross section of the process.
+	"""
+	return EVENT_FILE_RE.sub("", Path(path).name)
+
+
 def combine_files(files):
-	"""Sum control-region yields over files, adding errors in quadrature."""
+	"""Combine control-region yields over files.
+
+	Event files of the same process are averaged, weighted by their number of
+	MC events. Different processes (and energies) are summed. Errors are added
+	in quadrature.
+	"""
 	files = list(files)
 	if not files:
 		raise ValueError("No control-region files given")
@@ -81,21 +97,29 @@ def combine_files(files):
 	regions = list(first_file_values)
 	totals = {region: [0.0, 0.0] for region in regions}
 
-	for index, path in enumerate(files):
-		mc_events = read_mc_events(path)
-		file_regions = (
-			first_file_values if index == 0 else read_control_regions(path)
-		)
-		for region in regions:
-			acceptance, norm_events = file_regions.get(region, (0.0, 0.0))
-			totals[region][0] += norm_events
-			if norm_events and acceptance == 0:
-				raise ValueError(
-					f"{path}: control region {region!r} has events but zero acceptance"
-				)
-			if acceptance:
-				error = norm_events / math.sqrt(abs(acceptance) * mc_events)
-				totals[region][1] += error * error
+	groups = {}
+	for path in files:
+		groups.setdefault(process_key(path), []).append(path)
+
+	for group in groups.values():
+		mc_events = [read_mc_events(path) for path in group]
+		total_mc_events = sum(mc_events)
+		for path, file_mc_events in zip(group, mc_events):
+			weight = file_mc_events / total_mc_events
+			file_regions = (
+				first_file_values if path == files[0]
+				else read_control_regions(path)
+			)
+			for region in regions:
+				acceptance, norm_events = file_regions.get(region, (0.0, 0.0))
+				totals[region][0] += weight * norm_events
+				if norm_events and acceptance == 0:
+					raise ValueError(
+						f"{path}: control region {region!r} has events but zero acceptance"
+					)
+				if acceptance:
+					error = norm_events / math.sqrt(abs(acceptance) * file_mc_events)
+					totals[region][1] += (weight * error) ** 2
 
 	return {
 		region: (events, math.sqrt(variance))
