@@ -286,16 +286,16 @@ void Atlas_2010_14293::analyze() {
   if (Passes_Cuts_MB(sigjets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 22., 28., 0.,   4000., -1.0 , false, "MB-SSd") ) countSignalEvent("MB-SSd-2-4000-22");
   if (Passes_Cuts_MB(sigjets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 28., -1., 0.,   4000., -1.0 , false, "MB-SSd") ) countSignalEvent("MB-SSd-2-4000-28"); 
   
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 16., 0.,   1000., 1600., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1000-10");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   1000., 1600., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1000-16");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   1000., 1600., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1000-22");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 16., 0.,   1600., -1.0 , false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1600-10");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   1600., 2200., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1600-16");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   1600., 2200., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-1600-22");  
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   2200., 2800., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-2200-16");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   2200., 2800., false, "MB-SSd") ) countSignalEvent("MB-SSd-4-2200-22");   
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   2800., -1.0 , false, "MB-SSd") ) countSignalEvent("MB-SSd-4-2800-16");
-  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   2800., 3400 , false, "MB-SSd") ) countSignalEvent("MB-SSd-4-2800-22");    
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 16., 0.,   1000., 1600., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1000-10");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   1000., 1600., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1000-16");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   1000., 1600., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1000-22");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 16., 0.,   1600., -1.0 , false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1600-10");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   1600., 2200., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1600-16");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   1600., 2200., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-1600-22");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   2200., 2800., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-2200-16");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   2200., 2800., false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-2200-22");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 16., 22., 0.,   2800., -1.0 , false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-2800-16");
+  if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 22., -1., 0.,   2800., 3400 , false, "MB-SSd", 2) ) countSignalEvent("MB-SSd-4-2800-22");
   
   if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 10., 16., 0.04,   1000., 1600., false, "MB-GGd") ) countSignalEvent("MB-GGd-4-1000-10");
   if (Passes_Cuts_MB(sigjets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 16., 22., 0.04,   1000., 1600., false, "MB-GGd") ) countSignalEvent("MB-GGd-4-1000-16");
@@ -606,7 +606,9 @@ bool Atlas_2010_14293::Passes_Cuts(std::vector<Jet*> jets, double PT1Cut, double
 }
 
 
-bool Atlas_2010_14293::Passes_Cuts_MB(std::vector<Jet*> jets, double PT1Cut, double PT2Cut, int NJetMin, int NJetMax, double EtaCut, double dPhiCut1, double dPhiCut2, double METHTMin, double METHTMax, double AplanarityCut, double MeffMin, double MeffMax, bool cutflow, std::string sr) {
+bool Atlas_2010_14293::Passes_Cuts_MB(std::vector<Jet*> jets, double PT1Cut, double PT2Cut, int NJetMin, int NJetMax, double EtaCut, double dPhiCut1, double dPhiCut2, double METHTMin, double METHTMax, double AplanarityCut, double MeffMin, double MeffMax, bool cutflow, std::string sr, int NJetCut) {
+
+  if ( !NJetCut ) NJetCut = NJetMin; // number of leading jets on which the pT and eta cuts act
   
   if ( jets.size() < NJetMin ) return false;
   if ( NJetMax and jets.size() > NJetMax ) return false;
@@ -618,11 +620,11 @@ bool Atlas_2010_14293::Passes_Cuts_MB(std::vector<Jet*> jets, double PT1Cut, dou
   if( dPhi(jets, 1) < dPhiCut2 ) return false;
   if (cutflow) countCutflowEvent(sr+"_04_dPhihigh");    
   
-  if ( jets[0]->PT < PT1Cut || jets[NJetMin-1]->PT < PT2Cut ) return false;
+  if ( jets[0]->PT < PT1Cut || jets[NJetCut-1]->PT < PT2Cut ) return false;
   
   if (cutflow) countCutflowEvent(sr+"_05_PTjets");
   
-  for (int i = 0; i < NJetMin; i++)
+  for (int i = 0; i < NJetCut; i++)
     if ( fabs(jets[i]->Eta) > EtaCut ) return false;
     
   if (cutflow) countCutflowEvent(sr+"_06_Etajets");  
@@ -716,10 +718,10 @@ void Atlas_2010_14293::evaluateCRs(std::vector<Jet*> jets, std::string type) {
   if (Passes_Cuts_MB(jets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   3400., 4000., false, "CRY-2") ) countControlEvent("MB-SSd-"+type+"_2_3400_cuts");  
   if (Passes_Cuts_MB(jets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   4000., -1.0 , false, "CRY-2") ) countControlEvent("MB-SSd-"+type+"_2_4000_cuts"); 
   
-  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   1000., 1600., false, "CRY-4") ) countControlEvent("MB-SSd-"+type+"_4_1000_cuts");
-  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   1600., 2200., false, "CRY-4") ) countControlEvent("MB-SSd-"+type+"_4_1600_cuts");
-  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   2200., 2800., false, "CRY-4") ) countControlEvent("MB-SSd-"+type+"_4_2200_cuts");
-  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   2800., -1.0 , false, "CRY-4") ) countControlEvent("MB-SSd-"+type+"_4_2800_cuts");
+  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   1000., 1600., false, "CRY-4", 2) ) countControlEvent("MB-SSd-"+type+"_4_1000_cuts");
+  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   1600., 2200., false, "CRY-4", 2) ) countControlEvent("MB-SSd-"+type+"_4_1600_cuts");
+  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   2200., 2800., false, "CRY-4", 2) ) countControlEvent("MB-SSd-"+type+"_4_2200_cuts");
+  if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., -1., 0.,   2800., -1.0 , false, "CRY-4", 2) ) countControlEvent("MB-SSd-"+type+"_4_2800_cuts");
   
   if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 10., -1., 0.04,   1000., 1600., false, "CRY-4") ) countControlEvent("MB-GGd-"+type+"_4_1000_cuts");
   if (Passes_Cuts_MB(jets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 10., -1., 0.04,   1600., 2200., false, "CRY-4") ) countControlEvent("MB-GGd-"+type+"_4_1600_cuts");
@@ -744,7 +746,9 @@ void Atlas_2010_14293::evaluateCRs(std::vector<Jet*> jets, std::string type) {
   
 }
 
-bool Atlas_2010_14293::Passes_Cuts_CRQ(std::vector<Jet*> jets, double PT1Cut, double PT2Cut, int NJetMin, int NJetMax, double EtaCut, double dPhiCut1, double dPhiCut2, double METHTMax, double AplanarityCut, double MeffMin, double MeffMax, bool cutflow, std::string sr) {
+bool Atlas_2010_14293::Passes_Cuts_CRQ(std::vector<Jet*> jets, double PT1Cut, double PT2Cut, int NJetMin, int NJetMax, double EtaCut, double dPhiCut1, double dPhiCut2, double METHTMax, double AplanarityCut, double MeffMin, double MeffMax, bool cutflow, std::string sr, int NJetCut) {
+
+  if ( !NJetCut ) NJetCut = NJetMin; // number of leading jets on which the pT and eta cuts act
   
   if ( jets.size() < NJetMin ) return false;
   if ( NJetMax and jets.size() > NJetMax ) return false;
@@ -756,11 +760,11 @@ bool Atlas_2010_14293::Passes_Cuts_CRQ(std::vector<Jet*> jets, double PT1Cut, do
   if( dPhi(jets, 1) > dPhiCut2 ) return false; // reversed condition
   if (cutflow) countCutflowEvent(sr+"_04_dPhihigh");    
   
-  if ( jets[0]->PT < PT1Cut || jets[NJetMin-1]->PT < PT2Cut ) return false;
+  if ( jets[0]->PT < PT1Cut || jets[NJetCut-1]->PT < PT2Cut ) return false;
   
   if (cutflow) countCutflowEvent(sr+"_05_PTjets");
   
-  for (int i = 0; i < NJetMin; i++)
+  for (int i = 0; i < NJetCut; i++)
     if ( fabs(jets[i]->Eta) > EtaCut ) return false;
     
   if (cutflow) countCutflowEvent(sr+"_06_Etajets");  
@@ -789,10 +793,10 @@ void Atlas_2010_14293::evaluateCRQs(std::vector<Jet*> jets) {
   if (Passes_Cuts_CRQ(jets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 10., 0.,   3400., 4000. , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_2_3400_cuts");
   if (Passes_Cuts_CRQ(jets, 250., 250., 2, 0, 2.0, 0.8, 0.4, 10., 0.,   4000., -1.0  , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_2_4000_cuts");
   
-  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   1000., 1600. , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_4_1000_cuts");
-  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   1600., 2200. , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_4_1600_cuts");
-  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   2200., 2800. , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_4_2200_cuts");
-  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   2800., -1.0  , false, "CRQ-SSd") ) countControlEvent("MB-SSd-CRQ_4_2800_cuts");  
+  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   1000., 1600. , false, "CRQ-SSd", 2) ) countControlEvent("MB-SSd-CRQ_4_1000_cuts");
+  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   1600., 2200. , false, "CRQ-SSd", 2) ) countControlEvent("MB-SSd-CRQ_4_1600_cuts");
+  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   2200., 2800. , false, "CRQ-SSd", 2) ) countControlEvent("MB-SSd-CRQ_4_2200_cuts");
+  if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.8, 0.4, 10., 0.,   2800., -1.0  , false, "CRQ-SSd", 2) ) countControlEvent("MB-SSd-CRQ_4_2800_cuts");
   
   if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 10., 0.04,   1000., 1600., false, "CRQ-GGd") ) countControlEvent("MB-GGd-CRQ_4_1000_cuts");
   if (Passes_Cuts_CRQ(jets, 200., 100., 4, 0, 2.0, 0.4, 0.4, 10., 0.04,   1600., 2200., false, "CRQ-GGd") ) countControlEvent("MB-GGd-CRQ_4_1600_cuts");
