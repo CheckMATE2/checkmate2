@@ -1,0 +1,46 @@
+# Autotools generated files
+ltmain.sh
+libtool
+configure
+Makefile
+Makefile.in
+aclocal.m4
+autom4te.cache/
+config.guess
+config.sub
+compile
+depcomp
+install-sh
+missing
+
+# Build outputs
+*.o
+*.a
+*.so
+*.la
+*.lo
+.libs/
+.deps/
+
+# Configuration files generated during build
+config.log
+config.status
+stamp-h1
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local directories
+results/
+MG5_debug/
