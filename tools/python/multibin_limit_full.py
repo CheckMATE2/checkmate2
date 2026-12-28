@@ -62,10 +62,12 @@ def data_from_CMresults(path):
             f_CR=open(path+'/analysis/'+CR_path,'r')
             table_CR=f_CR.read()
             f_CR.close()
-            MCevents=float(table_CR.split('\n')[5].split()[1])
+            SumOfWeights=float(table_CR.split('\n')[6].split()[-1])
             NormEvents=float(table_CR.split('\n')[8].split()[2])
             for line in table_CR.split('\n')[11:]:
                     if line!='':
+                        # statistical variance from the sum of squared weights (also valid for negative weights)
+                        var = float(line.split()[2])*(NormEvents/SumOfWeights)**2
                         ind_i=-1
                         for i in range(len(SRs)):
                             if SRs[i]['SR']==line.split()[0]:
@@ -76,14 +78,14 @@ def data_from_CMresults(path):
                                 'b':float(0),
                                 'db':float(0),
                                 's':float(line.split()[4]),
-                                'ds':np.sqrt(float(line.split()[4])*NormEvents/MCevents)
+                                'ds':np.sqrt(var)
                                 })
                         else:
-                            SRs[i]['o']=float(0)
-                            SRs[i]['b']=float(0)
-                            SRs[i]['db']=float(0)
-                            SRs[i]['s']=SRs[i]['s']+float(line.split()[4])
-                            SRs[i]['ds']=np.sqrt(SRs[i]['ds']**2 + float(line.split()[4])*NormEvents/MCevents)
+                            SRs[ind_i]['o']=float(0)
+                            SRs[ind_i]['b']=float(0)
+                            SRs[ind_i]['db']=float(0)
+                            SRs[ind_i]['s']=SRs[ind_i]['s']+float(line.split()[4])
+                            SRs[ind_i]['ds']=np.sqrt(SRs[ind_i]['ds']**2 + var)
     return SRs
 
 #Creates arrays with the data for the list of SRs passed. 
