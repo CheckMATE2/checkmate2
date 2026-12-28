@@ -605,12 +605,12 @@ double AnalysisBase::aplanarity(const std::vector<Jet*> input_jets) {
   
   TMatrixD MomentumMatrix(3,3);
   double PAbs=0.;
-  for (int i = 0; i < jets.size(); i++) PAbs+=jets[i]->P4().Vect().Mag2();
+  for (int i = 0; i < input_jets.size(); i++) PAbs+=input_jets[i]->P4().Vect().Mag2();
 
   for (int i=0;i<3;i++) {
     for(int j=0;j<3;j++) {
       double PSum = 0.;
-      for(int k=0;k<jets.size();k++) PSum+=jets[k]->P4().Vect()[i]*jets[k]->P4().Vect()[j]/PAbs;
+      for(int k=0;k<input_jets.size();k++) PSum+=input_jets[k]->P4().Vect()[i]*input_jets[k]->P4().Vect()[j]/PAbs;
       MomentumMatrix[i][j] = PSum;
     }
   }
