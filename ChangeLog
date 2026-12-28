@@ -1,5 +1,12 @@
 CheckMATE - Changelog
 
+Ver 2.6.1
+---------
+
+2026-12-28  Krzysztof Rolbiecki <krolb@fuw.edu.pl>
+
+    ~ fixed bug in jsons for atlas_2411_02040, DL1d b-tag workaround
+
 Ver 2.6.0
 ---------
 

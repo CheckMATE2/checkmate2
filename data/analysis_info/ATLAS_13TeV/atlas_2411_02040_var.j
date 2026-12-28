@@ -32,7 +32,7 @@
   "jets_btagging": "y",
   "jets_btagging_eff": [
     "100.0",
-    "77.0"
+    "177.0"
   ],
   "jets_btagging_n": 2,
   "jets_tautagging": "n",

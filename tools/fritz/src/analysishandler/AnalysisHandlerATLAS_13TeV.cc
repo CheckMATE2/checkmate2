@@ -818,17 +818,17 @@ double AnalysisHandlerATLAS_13TeV::bSigEff(double pt,
 
     //bypass
     //arXiv:2211.16345, fig 19a
-    if (eff > 0.999) return 1.;
+    if (eff > 0.999 and eff < 1.001) return 1.;
     //the following is only validated for HHH search
-    if (false) {return (eff)/0.77 * ((pt > 20.) * (pt < 30.) * 0.67 + // was 0.67
-           (pt > 30.) * (pt < 40.) * 0.735 +
-           (pt > 40.) * (pt < 60.) * 0.776 +
-           (pt > 60.) * (pt < 85.) * 0.797 +
-           (pt > 85.) * (pt < 110.) * 0.808 +
-            (pt > 110.) * (pt < 140.) * 0.813 +
-           (pt > 140.) * (pt < 170.) * 0.813 +
-           (pt > 170.) * (pt < 210.) * 0.809 +
-           (pt > 210.)  * 0.8 );}
+    if (eff > 1.001) {return (eff-1.)/0.77 * ((pt > 20.) * (pt < 30.) * 0.67 +
+        (pt > 30.) * (pt < 40.) * 0.735 +
+        (pt > 40.) * (pt < 60.) * 0.776 +
+        (pt > 60.) * (pt < 85.) * 0.797 +
+        (pt > 85.) * (pt < 110.) * 0.808 +
+        (pt > 110.) * (pt < 140.) * 0.813 +
+        (pt > 140.) * (pt < 170.) * 0.813 +
+        (pt > 170.) * (pt < 210.) * 0.809 +
+        (pt > 210.)  * 0.8 );}
     
     const double y0 = 0.5523;
     const double x0 = 47.6071;
