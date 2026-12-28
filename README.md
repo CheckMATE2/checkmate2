@@ -47,7 +47,7 @@ This is a brief note on how to install CheckMATE from the master branch on https
      
 2) Installation
   
-  a) autoreconf
+  a) autoreconf -i
   
   b) sample configuration call:
   
